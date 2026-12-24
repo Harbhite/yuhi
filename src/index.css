@@ -1,0 +1,212 @@
+@import "tailwindcss";
+
+@theme {
+  /* Official University of Ibadan Students' Union (UI'SU) Palette */
+  --color-union-navy: #003366;
+  --color-union-navy-deep: #002244;
+  --color-union-navy-hover: #0a4278;
+  --color-union-gold: #c5a059;
+  --color-union-gold-bright: #d9bb7c;
+  --color-union-gold-deep: #967330;
+  --color-union-ivory: #f9f8f4;
+  --color-white: #ffffff;
+
+  /* Harmonized Architectural Neutrals Derived from Union Palette */
+  --color-heat: #003366;
+  --color-heat-hover: #0a4278;
+  --color-canvas: #f9f8f4;
+  --color-rule: #e6e2d8;
+  --color-rule-strong: #d5cfc0;
+  --color-control: #f0ede4;
+  --color-selected: #ebe6d9;
+  --color-ink: #003366;
+  --color-support: #334e68;
+  --color-muted: #5f7285;
+  --color-annotation: #95a2b0;
+  --color-plan-wash: #f4efe2;
+  --color-status: #c5a059;
+
+  /* Typography System */
+  --font-sans: "Plus Jakarta Sans", "Suisse Intl", system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: "Big Shoulders Display", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Source Serif 4", ui-serif, Georgia, serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background-color: rgba(197, 160, 89, 0.28);
+    color: #003366;
+  }
+}
+
+/* Shared 1112px Architectural Rail Container */
+.rail-frame {
+  max-width: 1112px;
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+}
+
+/* Primary Oxford Navy & Gold Tactile Button */
+.btn-heat {
+  height: 36px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background-color: #003366;
+  color: #f9f8f4;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(197, 160, 89, 0.35);
+  transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.15s ease, border-color 0.2s ease;
+  box-shadow:
+    inset 0px -6px 12px 0px rgba(0, 20, 46, 0.32),
+    0px 2px 6px 0px rgba(0, 51, 102, 0.18),
+    0px 1px 1px 0px rgba(0, 51, 102, 0.12);
+}
+.btn-heat::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(197, 160, 89, 0.16), transparent 60%);
+  pointer-events: none;
+}
+.btn-heat:hover {
+  background-color: #0a4278;
+  border-color: #c5a059;
+  box-shadow:
+    inset 0px -6px 12px 0px rgba(0, 20, 46, 0.28),
+    0px 4px 12px 0px rgba(0, 51, 102, 0.24),
+    0px 1px 2px 0px rgba(197, 160, 89, 0.22);
+}
+.btn-heat:active {
+  transform: scale(0.99);
+}
+
+/* Secondary Archival Ivory Button */
+.btn-neutral {
+  height: 36px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background-color: rgba(0, 51, 102, 0.05);
+  color: #003366;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border: 1px solid rgba(0, 51, 102, 0.08);
+  transition: background-color 0.2s ease, transform 0.1s ease, border-color 0.2s ease;
+}
+.btn-neutral:hover {
+  background-color: rgba(197, 160, 89, 0.16);
+  border-color: rgba(197, 160, 89, 0.45);
+}
+.btn-neutral:active {
+  background-color: rgba(197, 160, 89, 0.24);
+  transform: scale(0.99);
+}
+
+/* Elevated Floating Pure White Instrument Panel */
+.floating-instrument {
+  background-color: #ffffff;
+  border-radius: 20px;
+  box-shadow:
+    0px 0px 44px 0px rgba(0, 51, 102, 0.03),
+    0px 88px 56px -20px rgba(0, 51, 102, 0.04),
+    0px 56px 56px -20px rgba(0, 51, 102, 0.03),
+    0px 32px 32px -20px rgba(0, 51, 102, 0.04),
+    0px 16px 24px -12px rgba(0, 51, 102, 0.04),
+    0px 0px 0px 1px rgba(0, 51, 102, 0.08);
+}
+
+/* Subtle ASCII Architecture Breathing Illumination (7s pulse) */
+@keyframes emberBreathe {
+  0%, 100% {
+    opacity: 0.78;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.ascii-breathe {
+  animation: emberBreathe 7s cubic-bezier(0.455, 0.03, 0.515, 0.955) infinite;
+}
+
+.drop-cap::first-letter {
+  font-family: var(--font-sans);
+  font-size: 3.4rem;
+  font-weight: 500;
+  float: left;
+  line-height: 0.86;
+  padding-right: 0.6rem;
+  padding-top: 0.12rem;
+  color: #c5a059;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle scrollbars in Union Ivory / Navy / Gold */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f9f8f4;
+}
+::-webkit-scrollbar-thumb {
+  background: #cfc8b6;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #003366;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .ascii-breathe {
+    animation: none;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

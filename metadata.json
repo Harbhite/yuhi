@@ -1,0 +1,6 @@
+{
+  "name": "UI Students' Union",
+  "description": "The official interactive digital broadsheet, governance portal, campus atlas, press archive, and student welfare hub for the University of Ibadan Students' Union.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
