@@ -6,6 +6,8 @@ import { SiteFooter } from './components/SiteFooter';
 import { PageTransitionWrapper } from './components/MotionPrimitives';
 import { ExplorePage } from './pages/ExplorePage';
 import { GovernancePage } from './pages/GovernancePage';
+import { PollsPage } from './pages/PollsPage';
+import { ConstitutionPage } from './pages/ConstitutionPage';
 import { PlacesPage } from './pages/PlacesPage';
 import { JournalPage } from './pages/JournalPage';
 import { EventsPage } from './pages/EventsPage';
@@ -33,9 +35,26 @@ export default function App() {
 
           {store.activePage === 'governance' && (
             <PageTransitionWrapper pageKey="governance">
-              <GovernancePage
+              <GovernancePage />
+            </PageTransitionWrapper>
+          )}
+
+          {store.activePage === 'polls' && (
+            <PageTransitionWrapper pageKey="polls">
+              <PollsPage
                 pollVotes={store.pollVotes}
                 onCastVote={store.castVote}
+                pollProposals={store.pollProposals}
+                onSubmitProposal={store.submitPollProposal}
+              />
+            </PageTransitionWrapper>
+          )}
+
+          {store.activePage === 'constitution' && (
+            <PageTransitionWrapper pageKey="constitution">
+              <ConstitutionPage
+                pinnedArticles={store.pinnedArticles}
+                onTogglePinArticle={store.togglePinnedArticle}
               />
             </PageTransitionWrapper>
           )}

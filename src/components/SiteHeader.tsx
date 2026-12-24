@@ -10,7 +10,9 @@ interface SiteHeaderProps {
 }
 
 const NAV_LINKS: { id: PageId; label: string }[] = [
-  { id: 'governance', label: 'Governance' },
+  { id: 'governance', label: 'Council' },
+  { id: 'polls', label: 'Polls' },
+  { id: 'constitution', label: 'Constitution' },
   { id: 'places', label: 'Places' },
   { id: 'journal', label: 'Journal' },
   { id: 'events', label: 'Events' },
@@ -19,7 +21,9 @@ const NAV_LINKS: { id: PageId; label: string }[] = [
 
 const ALL_PAGES: { id: PageId; label: string; subtitle: string }[] = [
   { id: 'explore', label: 'Explore Campus', subtitle: 'Full-bleed panorama, quick search & atlas' },
-  { id: 'governance', label: 'Governance', subtitle: '2026/2027 Executives, SRC bills, polls & constitution' },
+  { id: 'governance', label: 'Council & Assembly', subtitle: 'EXCO roster & SRC legislative chamber' },
+  { id: 'polls', label: 'Student Polls', subtitle: 'Active consultations, referenda archive & proposals' },
+  { id: 'constitution', label: 'Constitution', subtitle: 'Searchable 6-chapter compendium with pins & citations' },
   { id: 'places', label: 'Places & Halls', subtitle: '17 landmarks & residential nations' },
   { id: 'journal', label: 'Journal & Press', subtitle: 'UCJ-UI broadsheet dispatches & essays' },
   { id: 'events', label: 'Events & Traditions', subtitle: 'Jaw War, Union Week & semester almanac' },
@@ -81,14 +85,14 @@ export function SiteHeader({ activePage, onNavigate }: SiteHeaderProps) {
           </button>
 
           {/* Zone 2: Centered Navigation */}
-          <nav className="hidden lg:flex items-center gap-1 shrink-0">
+          <nav className="hidden lg:flex items-center gap-0.5 shrink-0">
             {NAV_LINKS.map((link) => {
               const active = activePage === link.id;
               return (
                 <button
                   key={link.id}
                   onClick={() => handleLinkClick(link.id)}
-                  className={`h-8 px-3 rounded-[8px] text-[14px] leading-[20px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`h-8 px-2.5 rounded-[8px] text-[13.5px] leading-[20px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     overHero
                       ? active
                         ? 'bg-white/20 text-white'

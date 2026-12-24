@@ -14,8 +14,8 @@ export function SiteFooter({ onNavigate }: SiteFooterProps) {
       links: [
         { label: 'Executive Council', page: 'governance' },
         { label: 'SRC Bills & Motions', page: 'governance' },
-        { label: 'Student Pulse Polls', page: 'governance' },
-        { label: 'Constitution', page: 'governance' },
+        { label: 'Student Pulse Polls', page: 'polls' },
+        { label: 'Constitution', page: 'constitution' },
       ],
     },
     {

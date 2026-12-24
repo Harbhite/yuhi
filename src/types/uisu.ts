@@ -1,6 +1,8 @@
 export type PageId =
   | 'explore'
   | 'governance'
+  | 'polls'
+  | 'constitution'
   | 'places'
   | 'journal'
   | 'events'
@@ -21,6 +23,36 @@ export interface ExecutiveOfficer {
   voteShare: string;
 }
 
+export interface SrcLeader {
+  id: string;
+  office: string;
+  titleLabel: string;
+  constituency: string;
+  chamberSeat: string;
+  mandate: string;
+  officeHours: string;
+  email: string;
+}
+
+export interface SrcConstituencySeat {
+  id: string;
+  name: string;
+  group: 'Halls' | 'Faculties';
+  seats: number;
+  standingCommittee: string;
+}
+
+export interface PlenarySession {
+  id: string;
+  sittingCode: string;
+  title: string;
+  date: string;
+  time: string;
+  venue: string;
+  status: 'Upcoming' | 'Adjourned' | 'Special Sitting';
+  orderPaperItems: string[];
+}
+
 export interface LegislativeBill {
   id: string;
   code: string;
@@ -31,6 +63,9 @@ export interface LegislativeBill {
   date: string;
   summary: string;
   category: 'Welfare' | 'Finance' | 'Constitutional' | 'Academic';
+  committeeNote?: string;
+  voteSummary?: { aye: number; nay: number; abstain: number };
+  clauses?: string[];
 }
 
 export interface CampusPollOption {
@@ -42,9 +77,32 @@ export interface CampusPollOption {
 export interface CampusPoll {
   id: string;
   title: string;
+  category: 'Welfare' | 'Academic' | 'Campus Life' | 'Governance';
   question: string;
+  summary: string;
   closesLabel: string;
   options: CampusPollOption[];
+}
+
+export interface ArchivedReferendum {
+  id: string;
+  session: string;
+  category: 'Welfare' | 'Academic' | 'Campus Life' | 'Governance';
+  title: string;
+  outcome: string;
+  turnout: string;
+  winningOption: string;
+  winningPct: number;
+  closedDate: string;
+}
+
+export interface PollProposal {
+  id: string;
+  title: string;
+  category: CampusPoll['category'];
+  rationale: string;
+  submittedBy: string;
+  submittedAt: string;
 }
 
 export interface ConstitutionChapter {

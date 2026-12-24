@@ -773,6 +773,7 @@ export function ExplorePage({
               benefit: 'Central Executive Council.',
               copy: 'Eight elected officers overseeing welfare, transport, sports, and campus representation.',
               link: 'Meet the 2026/2027 cabinet',
+              target: 'governance' as const,
             },
             {
               icon: ScrollText,
@@ -780,6 +781,7 @@ export function ExplorePage({
               benefit: 'Students’ Representative Council.',
               copy: 'Hall and faculty delegates debating union bills and auditing semester statements.',
               link: 'Track active SRC bills',
+              target: 'governance' as const,
             },
             {
               icon: Scale,
@@ -787,6 +789,7 @@ export function ExplorePage({
               benefit: 'Students’ Judicial Council.',
               copy: 'An independent constitutional bench protecting student rights and resolving disputes.',
               link: 'Read abridged constitution',
+              target: 'constitution' as const,
             },
           ].map((item, i) => {
             const Icon = item.icon;
@@ -806,7 +809,7 @@ export function ExplorePage({
                   </p>
                 </div>
                 <button
-                  onClick={() => onNavigate('governance')}
+                  onClick={() => onNavigate(item.target)}
                   className="mt-8 inline-flex items-center gap-1 text-[15px] font-medium text-[#C5A059] hover:opacity-80 cursor-pointer"
                 >
                   <span>{item.link}</span>

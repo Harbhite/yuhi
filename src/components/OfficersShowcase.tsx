@@ -58,9 +58,9 @@ function KineticWaveLines({ variant = 0 }: { variant?: number }) {
           <path
             key={i}
             d={`M ${offset - 180} 0 L ${peakX - 95} 156 L ${peakX + 20} 0 L ${peakX + 185} 156`}
-            stroke={highlight ? '#C5A059' : '#3a628d'}
+            stroke={highlight ? '#C5A059' : '#c8c0ad'}
             strokeWidth={highlight ? 2.2 : 1}
-            strokeOpacity={highlight ? 0.95 : 0.48}
+            strokeOpacity={highlight ? 0.95 : 0.7}
           />
         );
       })}
@@ -165,7 +165,7 @@ export function OfficersShowcase({ onSelectOfficer }: OfficersShowcaseProps) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const ctx = gsap.context(() => {
-      // Pinned left vertical progress bar scrubbed across the oxblood roster
+      // Pinned left vertical progress bar scrubbed across the off-white roster
       if (progressBarRef.current && rosterRef.current) {
         gsap.fromTo(
           progressBarRef.current,
@@ -253,24 +253,28 @@ export function OfficersShowcase({ onSelectOfficer }: OfficersShowcaseProps) {
   return (
     <div ref={rootRef}>
       {/* ============================================================
-          PART 1 — MONUMENT-STYLE OXBLOOD VERTICAL OFFICER ROSTER
+          PART 1 — MONUMENT-STYLE OFF-WHITE VERTICAL OFFICER ROSTER
          ============================================================ */}
-      <section className="relative bg-[#003366] text-[#F9F8F4] overflow-hidden border-b border-[#C5A059]/30">
+      <section className="relative bg-[#F9F8F4] text-[#003366] overflow-hidden border-b border-[#e6e2d8]">
         {/* Slim left vertical progress spine rail (desktop) */}
-        <div className="hidden md:flex absolute left-0 top-0 bottom-0 w-12 border-r border-[#C5A059]/25 bg-[#002244]/95 z-20 flex-col items-center justify-between py-6 pointer-events-none">
+        <div className="hidden md:flex absolute left-0 top-0 bottom-0 w-12 border-r border-[#e6e2d8] bg-[#FFFFFF]/95 z-20 flex-col items-center justify-between py-6 pointer-events-none">
           <img
             src="/assets/uisu-logo.png"
             alt="UI'SU emblem"
             className="w-6 h-auto object-contain opacity-95"
+            style={{
+              filter:
+                'brightness(0) saturate(100%) invert(14%) sepia(63%) saturate(2100%) hue-rotate(192deg) brightness(93%) contrast(103%)',
+            }}
           />
-          <div className="relative w-[3px] flex-1 my-8 bg-[#C5A059]/25 rounded-full overflow-hidden">
+          <div className="relative w-[3px] flex-1 my-8 bg-[#e6e2d8] rounded-full overflow-hidden">
             <div
               ref={progressBarRef}
               className="absolute inset-x-0 top-0 h-full bg-[#C5A059] origin-top"
             />
           </div>
           <span
-            className="font-mono text-[9px] uppercase tracking-[0.22em] text-[#C5A059] whitespace-nowrap"
+            className="font-mono text-[9px] uppercase tracking-[0.22em] text-[#967330] whitespace-nowrap"
             style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
           >
             UI’SU Council · 2026/27
@@ -279,29 +283,29 @@ export function OfficersShowcase({ onSelectOfficer }: OfficersShowcaseProps) {
 
         {/* Masthead */}
         <div className="md:pl-12">
-          <div className="max-w-[1280px] mx-auto px-6 md:px-12 pt-14 pb-16 md:pt-20 md:pb-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-end border-b border-[#C5A059]/25">
+          <div className="max-w-[1280px] mx-auto px-6 md:px-12 pt-14 pb-16 md:pt-20 md:pb-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-end border-b border-[#e6e2d8]">
             <div className="lg:col-span-7">
-              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#C5A059] mb-4">
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#967330] mb-4">
                 [ Central Executive Council · Elected Oct 2026 ]
               </p>
               <h2
-                className="font-display font-extrabold uppercase text-[#C5A059] tracking-[-0.02em]"
+                className="font-display font-extrabold uppercase text-[#003366] tracking-[-0.02em]"
                 style={{ fontSize: 'clamp(4rem, 10vw, 8.2rem)', lineHeight: 0.86 }}
               >
                 THE UNION
                 <br />
-                <span className="text-[#F9F8F4]">COUNCIL</span>
+                <span className="text-[#C5A059]">COUNCIL</span>
               </h2>
-              <p className="text-[16px] md:text-[18px] text-[#F9F8F4]/82 leading-relaxed mt-6 max-w-lg">
+              <p className="text-[16px] md:text-[18px] text-[#334e68] leading-relaxed mt-6 max-w-lg">
                 Meet the eight elected stewards holding office inside the Kunle Adepeju Building —
                 advocating welfare, transparency, and student democracy across 20 faculties.
               </p>
               <button
                 onClick={scrollToRoster}
                 aria-label="Scroll to executive roster"
-                className="mt-8 inline-flex items-center gap-2.5 text-[#C5A059] hover:text-[#F9F8F4] transition-colors cursor-pointer group"
+                className="mt-8 inline-flex items-center gap-2.5 text-[#003366] hover:text-[#967330] transition-colors cursor-pointer group"
               >
-                <ArrowDown className="w-8 h-8 transition-transform group-hover:translate-y-1" strokeWidth={1.8} />
+                <ArrowDown className="w-8 h-8 text-[#C5A059] transition-transform group-hover:translate-y-1" strokeWidth={1.8} />
                 <span className="font-mono text-[11px] uppercase tracking-[0.12em]">
                   Browse roster
                 </span>
@@ -313,7 +317,7 @@ export function OfficersShowcase({ onSelectOfficer }: OfficersShowcaseProps) {
                 src="/assets/places/trenchard-hall.jpg"
                 alt="Trenchard Hall at the University of Ibadan"
                 variant="duotone-oxblood"
-                className="aspect-[16/10] w-full border border-[#C5A059]/40"
+                className="aspect-[16/10] w-full border border-[#C5A059]/45 shadow-[0_18px_40px_rgba(0,51,102,0.10)]"
                 fallbackTitle="Trenchard Hall"
               >
                 <div className="absolute inset-0 flex flex-col justify-between p-5 pointer-events-none">
@@ -336,7 +340,7 @@ export function OfficersShowcase({ onSelectOfficer }: OfficersShowcaseProps) {
           </div>
 
           {/* Monument Vertical Officer Roster */}
-          <div ref={rosterRef} className="divide-y divide-[#C5A059]/25">
+          <div ref={rosterRef} className="divide-y divide-[#e6e2d8]">
             {EXECUTIVE_COUNCIL.map((officer, idx) => {
               const [firstLine, restLine] = splitNameLines(officer.name);
               const backdrop =
@@ -347,7 +351,7 @@ export function OfficersShowcase({ onSelectOfficer }: OfficersShowcaseProps) {
                 <article
                   key={officer.id}
                   onClick={() => onSelectOfficer(officer)}
-                  className="group cursor-pointer hover:bg-[#002952] transition-colors duration-300"
+                  className="group cursor-pointer hover:bg-[#FFFFFF] transition-colors duration-300"
                 >
                   <div className="max-w-[1280px] mx-auto px-6 md:px-12 py-12 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
                     {/* Left Column: Giant Stacked Name + Kinetic Line Wave */}
@@ -355,11 +359,11 @@ export function OfficersShowcase({ onSelectOfficer }: OfficersShowcaseProps) {
                       {waveAbove && <KineticWaveLines variant={idx} />}
 
                       <div>
-                        <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#F9F8F4]/65 tabular-nums block mb-2">
+                        <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#967330] tabular-nums block mb-2">
                           0{idx + 1} — {officer.hall}
                         </span>
                         <h3
-                          className="font-display font-extrabold uppercase text-[#C5A059] group-hover:text-[#F9F8F4] transition-colors tracking-[-0.02em]"
+                          className="font-display font-extrabold uppercase text-[#003366] group-hover:text-[#967330] transition-colors tracking-[-0.02em]"
                           style={{
                             fontSize: 'clamp(3.3rem, 7.6vw, 6.4rem)',
                             lineHeight: 0.85,
@@ -374,9 +378,9 @@ export function OfficersShowcase({ onSelectOfficer }: OfficersShowcaseProps) {
                     </div>
 
                     {/* Right Column: Italic Serif Office Title + Shader-Blended Hall Plate */}
-                    <div className="lg:col-span-5 lg:border-l lg:border-[#C5A059]/25 lg:pl-10 flex flex-col gap-4">
+                    <div className="lg:col-span-5 lg:border-l lg:border-[#e6e2d8] lg:pl-10 flex flex-col gap-4">
                       <div className="flex items-baseline justify-between gap-3">
-                        <p className="font-serif italic text-[28px] md:text-[32px] text-[#F9F8F4] leading-tight">
+                        <p className="font-serif italic text-[28px] md:text-[32px] text-[#003366] leading-tight">
                           {officer.office}
                         </p>
                         <ArrowUpRight className="w-5 h-5 text-[#C5A059] shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -386,7 +390,7 @@ export function OfficersShowcase({ onSelectOfficer }: OfficersShowcaseProps) {
                         src={backdrop.photo}
                         alt={backdrop.caption}
                         variant="duotone-oxblood"
-                        className="aspect-[4/3] w-full border border-[#C5A059]/35 rounded-[2px]"
+                        className="aspect-[4/3] w-full border border-[#C5A059]/45 rounded-[2px] shadow-[0_14px_30px_rgba(0,51,102,0.10)]"
                         fallbackTitle={officer.name}
                       >
                         <div className="absolute inset-0 p-5 flex flex-col justify-between pointer-events-none">
@@ -417,9 +421,9 @@ export function OfficersShowcase({ onSelectOfficer }: OfficersShowcaseProps) {
                         </div>
                       </ShaderPhoto>
 
-                      <div className="flex items-center justify-between font-mono text-[11px] text-[#F9F8F4]/70">
+                      <div className="flex items-center justify-between font-mono text-[11px] text-[#5f7285]">
                         <span>{officer.voteShare}</span>
-                        <span className="text-[#C5A059] group-hover:underline">
+                        <span className="text-[#967330] group-hover:underline">
                           Inspect mandate →
                         </span>
                       </div>

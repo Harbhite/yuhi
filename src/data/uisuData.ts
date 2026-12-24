@@ -1,4 +1,5 @@
 import {
+  ArchivedReferendum,
   BotanicalSpecimen,
   CampusPlace,
   CampusPoll,
@@ -7,7 +8,10 @@ import {
   FacultyEntry,
   JournalArticle,
   LegislativeBill,
+  PlenarySession,
   ShuttleRoute,
+  SrcConstituencySeat,
+  SrcLeader,
   TimelineMilestone,
   UnionEvent,
 } from '../types/uisu';
@@ -181,6 +185,135 @@ export const EXECUTIVE_COUNCIL: ExecutiveOfficer[] = [
   },
 ];
 
+export const SRC_LEADERSHIP: SrcLeader[] = [
+  {
+    id: 'speaker',
+    office: 'Speaker of the House',
+    titleLabel: 'Rt. Hon. Speaker',
+    constituency: 'Presiding Officer · 12th Assembly',
+    chamberSeat: 'Chair 01 · Rostrum',
+    mandate:
+      'Presides over ordinary and emergency plenaries of the Students’ Representative Council, enforces standing orders, and certifies passed bills for executive assent.',
+    officeHours: 'Mon & Wed · 11:00–14:00 (SRC Chamber, SUB)',
+    email: 'speaker.src@uisu.edu.ng',
+  },
+  {
+    id: 'deputy-speaker',
+    office: 'Deputy Speaker',
+    titleLabel: 'Hon. Deputy Speaker',
+    constituency: 'Committee of the Whole Chair',
+    chamberSeat: 'Chair 02 · Rostrum',
+    mandate:
+      'Chairs the Committee of the Whole during bill mark-ups, deputises for the Speaker, and coordinates standing committee submission deadlines.',
+    officeHours: 'Tue & Thu · 10:00–13:00 (SRC Chamber, SUB)',
+    email: 'deputyspeaker.src@uisu.edu.ng',
+  },
+  {
+    id: 'clerk',
+    office: 'Clerk of the House',
+    titleLabel: 'Clerk · Hansard Desk',
+    constituency: 'Assembly Secretariat',
+    chamberSeat: 'Table of the House',
+    mandate:
+      'Maintains official Order Papers, records roll-call votes, publishes verified Hansards, and dispatches legislative resolutions to the Executive Council.',
+    officeHours: 'Mon–Fri · 10:00–15:00 (Suite 09, SUB)',
+    email: 'clerk.src@uisu.edu.ng',
+  },
+  {
+    id: 'chief-whip',
+    office: 'Chief Whip',
+    titleLabel: 'Hon. Chief Whip',
+    constituency: 'Quorum & Order Liaison',
+    chamberSeat: 'Front Bench · East',
+    mandate:
+      'Safeguards attendance across Hall and Faculty constituencies, tracks voting quorum requirements, and fosters bipartisan discipline during heated floor debates.',
+    officeHours: 'Wed & Fri · 12:00–15:00 (SRC Lounge, SUB)',
+    email: 'whip.src@uisu.edu.ng',
+  },
+];
+
+export const SRC_SEATS: SrcConstituencySeat[] = [
+  { id: 'zik-seat', name: 'Nnamdi Azikiwe Hall', group: 'Halls', seats: 8, standingCommittee: 'Welfare & Security' },
+  { id: 'indy-seat', name: 'Independence Hall', group: 'Halls', seats: 8, standingCommittee: 'Finance & Audit' },
+  { id: 'awo-seat', name: 'Obafemi Awolowo Hall', group: 'Halls', seats: 9, standingCommittee: 'Hostel Utilities' },
+  { id: 'idia-seat', name: 'Queen Idia Hall', group: 'Halls', seats: 7, standingCommittee: 'Academic Affairs' },
+  { id: 'queens-seat', name: 'Queen Elizabeth II Hall', group: 'Halls', seats: 6, standingCommittee: 'Health & Sanitation' },
+  { id: 'mellanby-seat', name: 'Kenneth Mellanby Hall', group: 'Halls', seats: 6, standingCommittee: 'Standing Orders' },
+  { id: 'kuti-seat', name: 'Ransome-Kuti Hall', group: 'Halls', seats: 6, standingCommittee: 'Ethics & Privileges' },
+  { id: 'tedder-seat', name: 'Lord Tedder Hall', group: 'Halls', seats: 5, standingCommittee: 'Sports & Culture' },
+  { id: 'bello-seat', name: 'Sultan Bello Hall', group: 'Halls', seats: 6, standingCommittee: 'Public Accounts' },
+  { id: 'abh-seat', name: 'Alexander Brown Hall (UCH)', group: 'Halls', seats: 5, standingCommittee: 'Clinical Welfare' },
+  { id: 'pg-seat', name: 'Tafawa Balewa / PG Hall', group: 'Halls', seats: 4, standingCommittee: 'Research & Grants' },
+  { id: 'arts-seat', name: 'Faculty of Arts', group: 'Faculties', seats: 4, standingCommittee: 'Culture & Heritage' },
+  { id: 'sci-seat', name: 'Faculty of Science', group: 'Faculties', seats: 4, standingCommittee: 'Digital Archive' },
+  { id: 'soc-seat', name: 'Faculty of The Social Sciences', group: 'Faculties', seats: 4, standingCommittee: 'Budget & Planning' },
+  { id: 'edu-seat', name: 'Faculty of Education', group: 'Faculties', seats: 4, standingCommittee: 'Academic Affairs' },
+  { id: 'law-seat', name: 'Faculty of Law', group: 'Faculties', seats: 4, standingCommittee: 'Constitutional Review' },
+  { id: 'tech-seat', name: 'Faculty of Technology', group: 'Faculties', seats: 4, standingCommittee: 'Works & Transport' },
+  { id: 'agric-seat', name: 'Faculty of Agriculture & RNR', group: 'Faculties', seats: 4, standingCommittee: 'Food & Buttery' },
+  { id: 'ems-seat', name: 'Economics & Management', group: 'Faculties', seats: 3, standingCommittee: 'Public Accounts' },
+  { id: 'med-seat', name: 'College of Medicine (UCH)', group: 'Faculties', seats: 5, standingCommittee: 'Health & Clinical' },
+  { id: 'cmp-seat', name: 'Computing & EDM', group: 'Faculties', seats: 3, standingCommittee: 'Digital Infrastructure' },
+  { id: 'vet-seat', name: 'Vet Medicine & Pharmacy', group: 'Faculties', seats: 3, standingCommittee: 'Jaja Clinic Liaison' },
+];
+
+export const SRC_PLENARY_SCHEDULE: PlenarySession[] = [
+  {
+    id: 'plenary-01',
+    sittingCode: 'PLEN-12/04',
+    title: 'First Ordinary Sitting · Harmattan Semester',
+    date: '16 Jan 2027',
+    time: '10:00 AM',
+    venue: 'SRC Legislative Chamber, SUB',
+    status: 'Upcoming',
+    orderPaperItems: [
+      'Adoption of minutes from the inauguration sitting',
+      'Second Reading: Mandatory Semester Financial Publication Bill',
+      'Committee Report: Intra-Campus Shuttle Fare Stabilization Charter',
+    ],
+  },
+  {
+    id: 'plenary-02',
+    sittingCode: 'PLEN-12/05',
+    title: 'Harmattan Budget & Audit Hearing',
+    date: '30 Jan 2027',
+    time: '11:00 AM',
+    venue: 'SRC Legislative Chamber, SUB',
+    status: 'Upcoming',
+    orderPaperItems: [
+      'Executive Council mid-semester expenditure briefing',
+      'Question Time for House Secretary & Sports Secretary',
+      'Motion on solar walkway lighting phase II verification',
+    ],
+  },
+  {
+    id: 'plenary-03',
+    sittingCode: 'SPEC-12/01',
+    title: 'Special Joint Sitting · Constitutional Archive',
+    date: '13 Feb 2027',
+    time: '02:00 PM',
+    venue: 'Trenchard Hall Annex',
+    status: 'Special Sitting',
+    orderPaperItems: [
+      'Public gallery review of Digital Archive Amendment (SRC/2026/011)',
+      'Oral submissions from UCJ-UI and hall press editors',
+    ],
+  },
+  {
+    id: 'plenary-00',
+    sittingCode: 'PLEN-12/03',
+    title: 'Emergency Sitting · Night Safety Directive',
+    date: '14 Nov 2026',
+    time: '04:00 PM',
+    venue: 'SRC Legislative Chamber, SUB',
+    status: 'Adjourned',
+    orderPaperItems: [
+      'Passed: Campus Walkway Illumination & Night Safety Resolution (SRC/2026/004)',
+      'Mandated bi-weekly inspection logs across SUB–Queens–Idia corridors',
+    ],
+  },
+];
+
 export const LEGISLATIVE_BILLS: LegislativeBill[] = [
   {
     id: 'bill-01',
@@ -193,6 +326,14 @@ export const LEGISLATIVE_BILLS: LegislativeBill[] = [
     summary:
       'Mandates joint weekly audits of solar streetlamps along the SUB–Queens–Idia–Abadina corridors and a public repair log maintained by the House Secretary.',
     category: 'Welfare',
+    committeeNote:
+      'Joint Welfare & Security Committee endorsed rapid replacement of 18 priority luminaire poles before Harmattan examination reading weeks.',
+    voteSummary: { aye: 82, nay: 4, abstain: 6 },
+    clauses: [
+      'Weekly evening lighting audit submitted jointly by House Secretary and hall security reps.',
+      'Public digital fault-log board updated every Friday before 16:00 at the SUB.',
+      'Immediate escalation memo to Maintenance whenever a primary corridor remains unlit for 72 hours.',
+    ],
   },
   {
     id: 'bill-02',
@@ -205,6 +346,14 @@ export const LEGISLATIVE_BILLS: LegislativeBill[] = [
     summary:
       'Requires the Executive Council to table itemised receipts and budget variances at the Assembly floor 14 days before the end of every semester.',
     category: 'Finance',
+    committeeNote:
+      'Public Accounts Committee recommended standardising voucher reference formats alongside the Treasurer’s summary sheet.',
+    voteSummary: { aye: 64, nay: 11, abstain: 13 },
+    clauses: [
+      'Line-item publication of hall sports grants, debate sponsorships, and secretariat upkeep.',
+      'Mandatory variance explanation for any line exceeding approved budget by more than 10%.',
+      'Open copies deposited at UCJ Suite 14 and Kenneth Dike Library reserve desk.',
+    ],
   },
   {
     id: 'bill-03',
@@ -217,6 +366,13 @@ export const LEGISLATIVE_BILLS: LegislativeBill[] = [
     summary:
       'Establishes a transparent transport monitoring committee composed of hall representatives and campus transport operators to prevent unapproved fare hikes.',
     category: 'Welfare',
+    committeeNote:
+      'Works & Transport Committee currently reconciling fuel benchmark figures with the Main Gate and Awo Hall driver unions.',
+    clauses: [
+      'Clear fare plates displayed visibly at Main Gate, SUB, Zik, and Awo shuttle stands.',
+      'Two-week notice and SRC hearing required prior to any proposed fare band review.',
+      'Dedicated student complaint channel linked directly to the Welfare Desk ticket queue.',
+    ],
   },
   {
     id: 'bill-04',
@@ -229,6 +385,13 @@ export const LEGISLATIVE_BILLS: LegislativeBill[] = [
     summary:
       'Amends standing orders to recognise verified electronic copies of the UISU Constitution and SRC Hansards hosted on the union portal as official reference texts.',
     category: 'Constitutional',
+    committeeNote:
+      'Referred to Constitutional Review Committee for alignment with Chapter IV authentication clauses.',
+    clauses: [
+      'Every passed amendment published electronically within 10 academic days of certification.',
+      'Searchable chapter numbering synced with the printed secretariat compendium.',
+      'Archival timestamps verified by the Clerk of the House and Speaker.',
+    ],
   },
   {
     id: 'bill-05',
@@ -241,6 +404,51 @@ export const LEGISLATIVE_BILLS: LegislativeBill[] = [
     summary:
       'Advocates for overnight reading wings at Kenneth Dike Library and faculty annexes during the three-week examination period with dedicated shuttle pickups.',
     category: 'Academic',
+    committeeNote:
+      'Academic Affairs Committee conducting power-backup capacity check with KDL and Faculty of Technology annexes.',
+    voteSummary: { aye: 71, nay: 3, abstain: 9 },
+    clauses: [
+      'Designated 24-hour quiet wings during the 21-day Harmattan and Rain exam calendar.',
+      'Coordinated security patrol rotations connecting KDL to Queens, Mellanby, and SUB.',
+      'Scheduled 11:00 PM and 01:00 AM return loops to outer northern residences.',
+    ],
+  },
+  {
+    id: 'bill-06',
+    code: 'SRC/2026/014',
+    title: 'Hostel Water Pumping Schedule Transparency Act',
+    sponsor: 'Hon. Zainab Olatunji',
+    constituency: 'Obafemi Awolowo Hall',
+    reading: 'Committee',
+    date: '21 Dec 2026',
+    summary:
+      'Standardises morning and evening borehole pumping bulletins across undergraduate halls and creates a rapid escalation workflow for pump outages.',
+    category: 'Welfare',
+    committeeNote:
+      'Hostel Utilities Committee collecting baseline daily tank reserve readings from all 11 residential halls.',
+    clauses: [
+      'Published pumping windows posted on hall noticeboards and welfare dispatch channels.',
+      'Reserve tanker contingency trigger if any hall faces 36 hours without reticulated water.',
+    ],
+  },
+  {
+    id: 'bill-07',
+    code: 'SRC/2026/016',
+    title: 'Campus Press Access & Open Gallery Guarantee',
+    sponsor: 'Hon. Daniel Adeyemi',
+    constituency: 'Ransome-Kuti Hall',
+    reading: 'Passed',
+    date: '23 Dec 2026',
+    summary:
+      'Reaffirms unhindered seating, recording rights, and timely Order Paper access for accredited UCJ-UI and hall press journalists during ordinary SRC sittings.',
+    category: 'Constitutional',
+    committeeNote:
+      'Unanimously seconded during December sitting to strengthen institutional openness under Article 19.',
+    voteSummary: { aye: 88, nay: 1, abstain: 2 },
+    clauses: [
+      'Order Papers shared digitally with accredited press desks 24 hours ahead of ordinary sittings.',
+      'Dedicated front-row press gallery reserved inside the Kunle Adepeju Legislative Chamber.',
+    ],
   },
 ];
 
@@ -248,7 +456,9 @@ export const CAMPUS_POLLS: CampusPoll[] = [
   {
     id: 'poll-reading-hours',
     title: 'Union Welfare Pulse · Harmattan Semester',
+    category: 'Welfare',
     question: 'Which campus facility upgrade should receive the next priority advocacy push from the Executive Council?',
+    summary: 'Results feed directly into the CEC’s January capital priority memo tabled before University Management and the SRC Welfare Committee.',
     closesLabel: 'Closes 31 Jan 2027',
     options: [
       { id: 'solar-lighting', label: 'Solar lighting across night walkways & reading rooms', baseVotes: 418 },
@@ -260,13 +470,77 @@ export const CAMPUS_POLLS: CampusPoll[] = [
   {
     id: 'poll-union-week',
     title: 'Culture & Traditions Advisory',
+    category: 'Campus Life',
     question: 'Which anchor event would you most like expanded during the 2027 Union Week?',
+    summary: 'Helps the planning committee balance venue capacity at Trenchard Hall and the SUB courtyard across the five-day flagship week.',
     closesLabel: 'Closes 12 Feb 2027',
     options: [
       { id: 'jaw-war-showcase', label: 'Inter-Hall Spoken Word & Exhibition Debate Night', baseVotes: 381 },
       { id: 'career-symposium', label: 'Alumni Mentorship & Tech Career Fair at Trenchard Hall', baseVotes: 312 },
       { id: 'food-heritage', label: 'Campus Cultural Carnival & Heritage Tasting Courtyard', baseVotes: 276 },
     ],
+  },
+  {
+    id: 'poll-kdl-hours',
+    title: 'Exam Period Study Survey',
+    category: 'Academic',
+    question: 'Which evening study space extension would benefit your faculty most during Harmattan exams?',
+    summary: 'Informs the Academic Affairs Committee supporting SRC/2026/012 on extended reading-room hours and overnight security patrols.',
+    closesLabel: 'Closes 24 Jan 2027',
+    options: [
+      { id: 'kdl-main-overnight', label: 'Kenneth Dike Library Ground & Mezzanine overnight wings', baseVotes: 504 },
+      { id: 'faculty-annexes', label: 'Faculty lecture theatre annexes kept open till 12 midnight', baseVotes: 329 },
+      { id: 'sub-reading-room', label: 'Inverter-backed Kunle Adepeju Building reading lounges', baseVotes: 288 },
+    ],
+  },
+  {
+    id: 'poll-town-hall-format',
+    title: 'Accountability & Civic Dialogue',
+    category: 'Governance',
+    question: 'How should quarterly Executive & SRC open accountability town halls be scheduled?',
+    summary: 'Guides the General Secretary and Speaker’s Office in setting accessible dialogue windows across main campus and UCH.',
+    closesLabel: 'Closes 08 Feb 2027',
+    options: [
+      { id: 'hybrid-trenchard', label: 'Hybrid Trenchard Hall forum + live Q&A transcript archive', baseVotes: 356 },
+      { id: 'rotating-halls', label: 'Rotating evening clinics hosted inside major halls & ABH', baseVotes: 421 },
+      { id: 'faculty-roundtables', label: 'Smaller afternoon roundtables grouped by academic faculty', baseVotes: 198 },
+    ],
+  },
+];
+
+export const ARCHIVED_REFERENDA: ArchivedReferendum[] = [
+  {
+    id: 'ref-2026-01',
+    session: '2025 / 2026',
+    category: 'Welfare',
+    title: 'Standardized Shuttle Queue & Fare Card Display Referendum',
+    outcome: 'Adopted into Executive Policy',
+    turnout: '4,812 students',
+    winningOption: 'Approve mandatory visible fare boards at all stands',
+    winningPct: 86,
+    closedDate: '14 Jun 2026',
+  },
+  {
+    id: 'ref-2026-02',
+    session: '2025 / 2026',
+    category: 'Governance',
+    title: 'Digital Release of SRC Ordinary Sitting Hansards',
+    outcome: 'Referred to Constitutional Review (SRC/2026/011)',
+    turnout: '3,940 students',
+    winningOption: 'Publish verified Hansards within 10 academic days',
+    winningPct: 91,
+    closedDate: '02 May 2026',
+  },
+  {
+    id: 'ref-2025-03',
+    session: '2024 / 2025',
+    category: 'Campus Life',
+    title: 'SUB Basketball Court Floodlight Restoration Allocation',
+    outcome: 'Completed · Courts Active',
+    turnout: '3,218 students',
+    winningOption: 'Prioritise solar-hybrid floodlights for evening fixtures',
+    winningPct: 74,
+    closedDate: '21 Feb 2025',
   },
 ];
 
@@ -287,6 +561,11 @@ export const CONSTITUTION_CHAPTERS: ConstitutionChapter[] = [
         heading: 'Guiding Aims',
         text: 'To protect and advance the academic, cultural, and material welfare of students, foster intellectual freedom, and uphold the university motto: Recte Sapere Fons.',
       },
+      {
+        number: 'Article 4',
+        heading: 'Supremacy of the Constitution',
+        text: 'This Constitution stands supreme over hall, faculty, and society bye-laws insofar as union representation is concerned. Any inconsistent provision shall be void to the extent of its inconsistency.',
+      },
     ],
   },
   {
@@ -303,7 +582,12 @@ export const CONSTITUTION_CHAPTERS: ConstitutionChapter[] = [
       {
         number: 'Article 11',
         heading: 'Accountability to Congress & SRC',
-        text: 'All executive resolutions touching union finances or student-wide negotiations shall be reported to the Students’ Representative Council and subject to oversight.',
+        text: 'All executive resolutions touching union finances or student-wide negotiations shall be reported to the Students’ Representative Council and remain subject to parliamentary oversight.',
+      },
+      {
+        number: 'Article 13',
+        heading: 'Tenure & Transition',
+        text: 'Officers hold office for one academic session following free campus-wide elections and shall execute an open handover audit of secretariat keys, accounts, and pending welfare files.',
       },
     ],
   },
@@ -321,7 +605,12 @@ export const CONSTITUTION_CHAPTERS: ConstitutionChapter[] = [
       {
         number: 'Article 19',
         heading: 'Public Gallery',
-        text: 'Ordinary sittings of the Council remain open to every matriculated student and accredited campus journalists of the UCJ-UI.',
+        text: 'Ordinary sittings of the Council remain open to every matriculated student and accredited campus journalists of the UCJ-UI, except during strictly defined disciplinary closed sessions.',
+      },
+      {
+        number: 'Article 21',
+        heading: 'Three-Reading Procedure',
+        text: 'Every substantive bill shall pass a First Reading, a Second Reading debate on general principles, Standing Committee scrutiny, and a final counted floor vote before executive assent.',
       },
     ],
   },
@@ -339,7 +628,58 @@ export const CONSTITUTION_CHAPTERS: ConstitutionChapter[] = [
       {
         number: 'Article 29',
         heading: 'Right to Peaceful Assembly',
-        text: 'Congress may be convened by constitutional notice to debate urgent campus matters, adopting democratic voice and counted votes under strict order.',
+        text: 'Congress may be convened by constitutional notice to debate urgent campus matters, adopting democratic voice and counted votes under strict order and mutual respect.',
+      },
+      {
+        number: 'Article 32',
+        heading: 'Electoral Commission Neutrality',
+        text: 'Members of the Independent Electoral Commission may neither hold executive office nor endorse candidates during the election cycle they supervise.',
+      },
+    ],
+  },
+  {
+    chapter: 'Chapter V',
+    title: 'Finances, Union Dues & Audit',
+    excerpt:
+      'Safeguards student funds through dual-signatory controls, transparent budgeting, semester expenditure publication, and independent audit review.',
+    articles: [
+      {
+        number: 'Article 35',
+        heading: 'Custody & Signatories',
+        text: 'Union accounts shall be maintained in authorised institutional banks with transparent signatory mandates shared across the President, Treasurer, and Senior Treasurer as applicable.',
+      },
+      {
+        number: 'Article 38',
+        heading: 'Semester Financial Statements',
+        text: 'The Treasurer shall submit a comprehensive statement of receipts, disbursements, and reserve balances to the SRC at least fourteen days before the close of each semester.',
+      },
+      {
+        number: 'Article 40',
+        heading: 'Independent Audit Commission',
+        text: 'An independent Audit Committee appointed by the SRC may inspect vouchers, receipts, and asset registers of any union organ or standing committee at reasonable notice.',
+      },
+    ],
+  },
+  {
+    chapter: 'Chapter VI',
+    title: 'Halls, Press Freedom & Student Rights',
+    excerpt:
+      'Protects the autonomy of residential nations, guarantees editorial independence for campus journalists, and affirms equal dignity for every student.',
+    articles: [
+      {
+        number: 'Article 44',
+        heading: 'Autonomy of Residential Halls',
+        text: 'Each recognised Hall of Residence retains democratic stewardship over its internal hall congress, buttery welfare, and hall week traditions within the bounds of this Constitution.',
+      },
+      {
+        number: 'Article 47',
+        heading: 'Press Freedom & Fair Criticism',
+        text: 'Accredited boards under the Union of Campus Journalists (UCJ-UI) enjoy editorial independence to report union affairs, publish fair comment, and demand accountability from public officers.',
+      },
+      {
+        number: 'Article 51',
+        heading: 'Non-Discrimination & Accessibility',
+        text: 'Every matriculated student holds equal rights to vote, attend congress, access the Kunle Adepeju Building, and seek welfare representation regardless of background, hall, or faculty.',
       },
     ],
   },
