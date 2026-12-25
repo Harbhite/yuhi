@@ -7,7 +7,87 @@ export type PageId =
   | 'journal'
   | 'events'
   | 'welfare'
+  | 'admin'
   | 'about';
+
+export type UnionRole =
+  | 'student'
+  | 'src_rep'
+  | 'house_officer'
+  | 'executive'
+  | 'treasurer'
+  | 'press_editor'
+  | 'admin';
+
+export interface UnionUserProfile {
+  uid: string;
+  displayName: string;
+  role: UnionRole;
+  hallOrFaculty?: string;
+}
+
+export interface UnionMemo {
+  id: string;
+  refCode: string;
+  recipient: string;
+  subject: string;
+  body: string;
+  category: 'Internal Memo' | 'Management Letter' | 'Congress Notice' | 'Press Statement';
+  status: 'Draft' | 'In Review' | 'Signed' | 'Dispatched';
+  authorId: string;
+  authorName: string;
+  signatoryName?: string;
+  createdAtLabel: string;
+}
+
+export interface TreasuryEntry {
+  id: string;
+  refCode: string;
+  title: string;
+  portfolio: string;
+  kind: 'Income' | 'Disbursement';
+  amountNgn: number;
+  vendorOrSource: string;
+  status: 'Pending Approval' | 'Approved' | 'Rejected';
+  createdBy: string;
+  createdByName: string;
+  approvedBy?: string;
+  createdAtLabel: string;
+}
+
+export interface SrcBillRecord {
+  id: string;
+  code: string;
+  title: string;
+  sponsor: string;
+  constituency: string;
+  reading: 'First Reading' | 'Second Reading' | 'Committee' | 'Passed';
+  category: 'Welfare' | 'Finance' | 'Constitutional' | 'Academic';
+  summary: string;
+  ayeCount: number;
+  nayCount: number;
+  abstainCount: number;
+  updatedBy: string;
+}
+
+export interface OfficialBroadcast {
+  id: string;
+  message: string;
+  category: 'Notice' | 'Urgent' | 'Schedule';
+  active: boolean;
+  authorId: string;
+  authorName: string;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  actorId: string;
+  action: string;
+  targetCollection: string;
+  targetId: string;
+  summary: string;
+  createdAtLabel: string;
+}
 
 export interface ExecutiveOfficer {
   id: string;
@@ -187,7 +267,7 @@ export interface WelfareTicket {
   reporterName: string;
   hallOrFaculty: string;
   submittedAt: string;
-  status: 'Received' | 'Assigned to Desk' | 'In Review';
+  status: 'Received' | 'Assigned to Desk' | 'In Review' | 'Escalated' | 'Resolved';
 }
 
 export interface ShuttleRoute {

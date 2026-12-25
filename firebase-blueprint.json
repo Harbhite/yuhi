@@ -1,0 +1,174 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated union member profile and role assignment.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["student", "src_rep", "house_officer", "executive", "treasurer", "press_editor", "admin"] },
+        "hallOrFaculty": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "WelfareTicket": {
+      "title": "WelfareTicket",
+      "description": "Student welfare complaint or infrastructure issue tracked to resolution.",
+      "type": "object",
+      "properties": {
+        "reference": { "type": "string", "minLength": 10, "maxLength": 24, "pattern": "^UISU-[0-9]{4}-[0-9]{4}$" },
+        "category": { "type": "string", "enum": ["Hostel Water & Power", "Campus Transport", "Academic Grievance", "Security & Lighting", "Bursary & Dues", "Sanitation"] },
+        "location": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "hallOrFaculty": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "reporterName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "assignedDesk": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "status": { "type": "string", "enum": ["Received", "Assigned to Desk", "In Review", "Escalated", "Resolved"] },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reference", "category", "location", "subject", "description", "hallOrFaculty", "reporterName", "assignedDesk", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "UnionMemo": {
+      "title": "UnionMemo",
+      "description": "Official secretariat correspondence, internal memo, or management letter.",
+      "type": "object",
+      "properties": {
+        "refCode": { "type": "string", "minLength": 8, "maxLength": 32, "pattern": "^[A-Z0-9/\\-]+$" },
+        "recipient": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "body": { "type": "string", "minLength": 10, "maxLength": 6000 },
+        "category": { "type": "string", "enum": ["Internal Memo", "Management Letter", "Congress Notice", "Press Statement"] },
+        "status": { "type": "string", "enum": ["Draft", "In Review", "Signed", "Dispatched"] },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "signatoryName": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["refCode", "recipient", "subject", "body", "category", "status", "authorId", "authorName", "createdAt", "updatedAt"]
+    },
+    "TreasuryEntry": {
+      "title": "TreasuryEntry",
+      "description": "Semester budget line item or disbursement requiring dual sign-off.",
+      "type": "object",
+      "properties": {
+        "refCode": { "type": "string", "minLength": 6, "maxLength": 32, "pattern": "^[A-Z0-9/\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "portfolio": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "kind": { "type": "string", "enum": ["Income", "Disbursement"] },
+        "amountNgn": { "type": "number" },
+        "vendorOrSource": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "status": { "type": "string", "enum": ["Pending Approval", "Approved", "Rejected"] },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "approvedBy": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["refCode", "title", "portfolio", "kind", "amountNgn", "vendorOrSource", "status", "createdBy", "createdByName", "createdAt", "updatedAt"]
+    },
+    "SrcBillRecord": {
+      "title": "SrcBillRecord",
+      "description": "Live Students' Representative Council bill or motion managed by the Clerk console.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 6, "maxLength": 32, "pattern": "^[A-Z0-9/\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "sponsor": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "constituency": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "reading": { "type": "string", "enum": ["First Reading", "Second Reading", "Committee", "Passed"] },
+        "category": { "type": "string", "enum": ["Welfare", "Finance", "Constitutional", "Academic"] },
+        "summary": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "ayeCount": { "type": "number" },
+        "nayCount": { "type": "number" },
+        "abstainCount": { "type": "number" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "title", "sponsor", "constituency", "reading", "category", "summary", "ayeCount", "nayCount", "abstainCount", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "PollVoteRecord": {
+      "title": "PollVoteRecord",
+      "description": "One-student-one-vote ballot record keyed by pollId and voter UID.",
+      "type": "object",
+      "properties": {
+        "pollId": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "optionId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "voterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["pollId", "optionId", "voterId", "createdAt", "updatedAt"]
+    },
+    "OfficialBroadcast": {
+      "title": "OfficialBroadcast",
+      "description": "Verified official union bulletin displayed across the public portal header.",
+      "type": "object",
+      "properties": {
+        "message": { "type": "string", "minLength": 4, "maxLength": 280 },
+        "category": { "type": "string", "enum": ["Notice", "Urgent", "Schedule"] },
+        "active": { "type": "boolean" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["message", "category", "active", "authorId", "authorName", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only governance audit record for approvals, edits, and transitions.",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "targetCollection": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "summary": { "type": "string", "minLength": 3, "maxLength": 280 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "action", "targetCollection", "targetId", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user role profiles."
+    },
+    "/welfareTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/WelfareTicket" },
+      "description": "Student welfare complaints routed to officers."
+    },
+    "/memos/{memoId}": {
+      "schema": { "$ref": "#/entities/UnionMemo" },
+      "description": "Secretariat memos and official letterhead queue."
+    },
+    "/treasuryLedger/{entryId}": {
+      "schema": { "$ref": "#/entities/TreasuryEntry" },
+      "description": "Union treasury ledger with dual-approval flow."
+    },
+    "/srcBills/{billId}": {
+      "schema": { "$ref": "#/entities/SrcBillRecord" },
+      "description": "SRC legislative bills and roll-call tallies."
+    },
+    "/pollVotes/{voteKey}": {
+      "schema": { "$ref": "#/entities/PollVoteRecord" },
+      "description": "Verified one-student-one-vote poll ballots."
+    },
+    "/broadcasts/{broadcastId}": {
+      "schema": { "$ref": "#/entities/OfficialBroadcast" },
+      "description": "Verified campus-wide union bulletins."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable append-only operational audit trail."
+    }
+  }
+}

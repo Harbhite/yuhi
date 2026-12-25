@@ -1,0 +1,479 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------------------------------------------------------
+    // Core Primitives & Identity Helpers
+    // ---------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerified() && request.auth.token.email == 'theharbystud@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        isBootstrapAdmin() ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function userDocPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function hasRole(allowedRoles) {
+      return isVerified() &&
+        exists(userDocPath(request.auth.uid)) &&
+        get(userDocPath(request.auth.uid)).data.role in allowedRoles;
+    }
+
+    function isOfficer() {
+      return isAdmin() || hasRole(['src_rep', 'house_officer', 'executive', 'treasurer', 'press_editor', 'admin']);
+    }
+
+    function isExecutiveOrAdmin() {
+      return isAdmin() || hasRole(['executive', 'admin']);
+    }
+
+    function isHouseOfficerOrAdmin() {
+      return isAdmin() || hasRole(['house_officer', 'admin']);
+    }
+
+    function isTreasurerOrAdmin() {
+      return isAdmin() || hasRole(['treasurer', 'admin']);
+    }
+
+    function validStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // ---------------------------------------------------------
+    // Validation Blueprints (Anti-Update-Gap Helpers)
+    // ---------------------------------------------------------
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'role', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'role', 'hallOrFaculty', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        validStr(data.displayName, 1, 120) &&
+        data.role in ['student', 'src_rep', 'house_officer', 'executive', 'treasurer', 'press_editor', 'admin'] &&
+        (!('hallOrFaculty' in data) || validStr(data.hallOrFaculty, 0, 120)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWelfareTicket(data) {
+      return data.keys().hasAll([
+          'reference', 'category', 'location', 'subject', 'description',
+          'hallOrFaculty', 'reporterName', 'assignedDesk', 'status',
+          'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'reference', 'category', 'location', 'subject', 'description',
+          'hallOrFaculty', 'reporterName', 'assignedDesk', 'status',
+          'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        validStr(data.reference, 10, 24) &&
+        data.reference.matches('^UISU-[0-9]{4}-[0-9]{4}$') &&
+        data.category in [
+          'Hostel Water & Power', 'Campus Transport', 'Academic Grievance',
+          'Security & Lighting', 'Bursary & Dues', 'Sanitation'
+        ] &&
+        validStr(data.location, 2, 160) &&
+        validStr(data.subject, 3, 180) &&
+        validStr(data.description, 5, 2000) &&
+        validStr(data.hallOrFaculty, 1, 120) &&
+        validStr(data.reporterName, 1, 120) &&
+        validStr(data.assignedDesk, 1, 120) &&
+        data.status in ['Received', 'Assigned to Desk', 'In Review', 'Escalated', 'Resolved'] &&
+        isValidId(data.ownerId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMemo(data) {
+      return data.keys().hasAll([
+          'refCode', 'recipient', 'subject', 'body', 'category',
+          'status', 'authorId', 'authorName', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'refCode', 'recipient', 'subject', 'body', 'category',
+          'status', 'authorId', 'authorName', 'signatoryName',
+          'createdAt', 'updatedAt'
+        ]) &&
+        validStr(data.refCode, 8, 32) &&
+        data.refCode.matches('^[A-Z0-9/\\-]+$') &&
+        validStr(data.recipient, 2, 160) &&
+        validStr(data.subject, 3, 200) &&
+        validStr(data.body, 10, 6000) &&
+        data.category in ['Internal Memo', 'Management Letter', 'Congress Notice', 'Press Statement'] &&
+        data.status in ['Draft', 'In Review', 'Signed', 'Dispatched'] &&
+        isValidId(data.authorId) &&
+        validStr(data.authorName, 1, 120) &&
+        (!('signatoryName' in data) || validStr(data.signatoryName, 0, 120)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTreasuryEntry(data) {
+      return data.keys().hasAll([
+          'refCode', 'title', 'portfolio', 'kind', 'amountNgn',
+          'vendorOrSource', 'status', 'createdBy', 'createdByName',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'refCode', 'title', 'portfolio', 'kind', 'amountNgn',
+          'vendorOrSource', 'status', 'createdBy', 'createdByName',
+          'approvedBy', 'createdAt', 'updatedAt'
+        ]) &&
+        validStr(data.refCode, 6, 32) &&
+        data.refCode.matches('^[A-Z0-9/\\-]+$') &&
+        validStr(data.title, 3, 180) &&
+        validStr(data.portfolio, 2, 100) &&
+        data.kind in ['Income', 'Disbursement'] &&
+        data.amountNgn is number &&
+        data.amountNgn > 0 &&
+        data.amountNgn <= 100000000 &&
+        validStr(data.vendorOrSource, 2, 140) &&
+        data.status in ['Pending Approval', 'Approved', 'Rejected'] &&
+        isValidId(data.createdBy) &&
+        validStr(data.createdByName, 1, 120) &&
+        (!('approvedBy' in data) || validStr(data.approvedBy, 0, 128)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSrcBill(data) {
+      return data.keys().hasAll([
+          'code', 'title', 'sponsor', 'constituency', 'reading',
+          'category', 'summary', 'ayeCount', 'nayCount', 'abstainCount',
+          'updatedBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'code', 'title', 'sponsor', 'constituency', 'reading',
+          'category', 'summary', 'ayeCount', 'nayCount', 'abstainCount',
+          'updatedBy', 'createdAt', 'updatedAt'
+        ]) &&
+        validStr(data.code, 6, 32) &&
+        data.code.matches('^[A-Z0-9/\\-]+$') &&
+        validStr(data.title, 3, 200) &&
+        validStr(data.sponsor, 2, 120) &&
+        validStr(data.constituency, 2, 120) &&
+        data.reading in ['First Reading', 'Second Reading', 'Committee', 'Passed'] &&
+        data.category in ['Welfare', 'Finance', 'Constitutional', 'Academic'] &&
+        validStr(data.summary, 5, 1500) &&
+        data.ayeCount is number && data.ayeCount >= 0 && data.ayeCount <= 500 &&
+        data.nayCount is number && data.nayCount >= 0 && data.nayCount <= 500 &&
+        data.abstainCount is number && data.abstainCount >= 0 && data.abstainCount <= 500 &&
+        isValidId(data.updatedBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPollVote(data) {
+      return data.keys().hasAll(['pollId', 'optionId', 'voterId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['pollId', 'optionId', 'voterId', 'createdAt', 'updatedAt']) &&
+        isValidId(data.pollId) &&
+        isValidId(data.optionId) &&
+        isValidId(data.voterId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBroadcast(data) {
+      return data.keys().hasAll(['message', 'category', 'active', 'authorId', 'authorName', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['message', 'category', 'active', 'authorId', 'authorName', 'createdAt', 'updatedAt']) &&
+        validStr(data.message, 4, 280) &&
+        data.category in ['Notice', 'Urgent', 'Schedule'] &&
+        data.active is bool &&
+        isValidId(data.authorId) &&
+        validStr(data.authorName, 1, 120) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['actorId', 'action', 'targetCollection', 'targetId', 'summary', 'createdAt']) &&
+        data.keys().hasOnly(['actorId', 'action', 'targetCollection', 'targetId', 'summary', 'createdAt']) &&
+        isValidId(data.actorId) &&
+        validStr(data.action, 2, 80) &&
+        validStr(data.targetCollection, 2, 64) &&
+        validStr(data.targetId, 1, 128) &&
+        validStr(data.summary, 3, 280) &&
+        data.createdAt is timestamp;
+    }
+
+    // ---------------------------------------------------------
+    // 1. Admins Marker Collection (read-only from client)
+    // ---------------------------------------------------------
+    match /admins/{uid} {
+      allow get: if isVerified() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // ---------------------------------------------------------
+    // 2. Users & Role Profiles (PII-isolated)
+    // ---------------------------------------------------------
+    match /users/{uid} {
+      allow get: if isVerified() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isVerified() &&
+        isValidId(uid) &&
+        isValidUserProfile(incoming()) &&
+        request.auth.uid == uid &&
+        incoming().uid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (incoming().role == 'student' || isBootstrapAdmin());
+
+      allow update: if isVerified() &&
+        isValidId(uid) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Tier 1: Admin can assign roles and edit profile fields
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'displayName', 'hallOrFaculty', 'updatedAt'])) ||
+          // Tier 2: Owner can update displayName / hallOrFaculty only (cannot escalate role)
+          (request.auth.uid == uid &&
+            incoming().role == existing().role &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'hallOrFaculty', 'updatedAt']))
+        );
+
+      allow delete: if false;
+    }
+
+    // ---------------------------------------------------------
+    // 3. Welfare Tickets (Owner + Officer Triage Queue)
+    // ---------------------------------------------------------
+    match /welfareTickets/{ticketId} {
+      allow get: if isVerified() && isValidId(ticketId) && (
+        existing().ownerId == request.auth.uid || isOfficer()
+      );
+      allow list: if isVerified() && (
+        existing().ownerId == request.auth.uid || isOfficer()
+      );
+
+      allow create: if isVerified() &&
+        isValidId(ticketId) &&
+        isValidWelfareTicket(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().status == 'Received' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(ticketId) &&
+        isValidWelfareTicket(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().reference == existing().reference &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Admin override (allows reopening terminal state)
+          isAdmin() ||
+          // Officers triage non-resolved tickets
+          (isOfficer() &&
+            existing().status != 'Resolved' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'assignedDesk', 'updatedAt']))
+        );
+
+      allow delete: if isAdmin() && isValidId(ticketId);
+    }
+
+    // ---------------------------------------------------------
+    // 4. Secretariat Memos & Official Correspondence
+    // ---------------------------------------------------------
+    match /memos/{memoId} {
+      allow get: if isOfficer() && isValidId(memoId);
+      allow list: if isOfficer();
+
+      allow create: if isOfficer() &&
+        isValidId(memoId) &&
+        isValidMemo(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().status == 'Draft' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isOfficer() &&
+        isValidId(memoId) &&
+        isValidMemo(incoming()) &&
+        incoming().authorId == existing().authorId &&
+        incoming().refCode == existing().refCode &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          // Executives can advance review/sign/dispatch on non-dispatched memos
+          (isExecutiveOrAdmin() &&
+            existing().status != 'Dispatched' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'signatoryName', 'updatedAt'])) ||
+          // Author can edit content while still Draft
+          (existing().authorId == request.auth.uid &&
+            existing().status == 'Draft' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['recipient', 'subject', 'body', 'category', 'status', 'updatedAt']))
+        );
+
+      allow delete: if isAdmin() && isValidId(memoId);
+    }
+
+    // ---------------------------------------------------------
+    // 5. Treasury Dual-Approval Ledger
+    // ---------------------------------------------------------
+    match /treasuryLedger/{entryId} {
+      allow get: if isValidId(entryId) && (
+        existing().status == 'Approved' || isOfficer()
+      );
+      allow list: if existing().status == 'Approved' || isOfficer();
+
+      allow create: if isOfficer() &&
+        isValidId(entryId) &&
+        isValidTreasuryEntry(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().status == 'Pending Approval' &&
+        (!('approvedBy' in incoming()) || incoming().approvedBy == '') &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(entryId) &&
+        isValidTreasuryEntry(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().refCode == existing().refCode &&
+        incoming().amountNgn == existing().amountNgn &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          // Dual-signatory check: Treasurer/Executive co-sign cannot self-approve
+          ((isTreasurerOrAdmin() || isExecutiveOrAdmin()) &&
+            existing().status == 'Pending Approval' &&
+            incoming().status in ['Approved', 'Rejected'] &&
+            incoming().approvedBy == request.auth.uid &&
+            incoming().approvedBy != existing().createdBy &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'approvedBy', 'updatedAt']))
+        );
+
+      allow delete: if isAdmin() && isValidId(entryId);
+    }
+
+    // ---------------------------------------------------------
+    // 6. Live SRC Legislative Bills & Roll-Call Votes
+    // ---------------------------------------------------------
+    match /srcBills/{billId} {
+      allow get: if isValidId(billId);
+      allow list: if true;
+
+      allow create: if (isHouseOfficerOrAdmin() || isExecutiveOrAdmin()) &&
+        isValidId(billId) &&
+        isValidSrcBill(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isHouseOfficerOrAdmin() &&
+        isValidId(billId) &&
+        isValidSrcBill(incoming()) &&
+        incoming().code == existing().code &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'reading', 'ayeCount', 'nayCount', 'abstainCount', 'summary', 'updatedBy', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(billId);
+    }
+
+    // ---------------------------------------------------------
+    // 7. Verified One-Student-One-Vote Ballots
+    // ---------------------------------------------------------
+    match /pollVotes/{voteKey} {
+      allow get: if isVerified() && isValidId(voteKey) && existing().voterId == request.auth.uid;
+      allow list: if isVerified() && existing().voterId == request.auth.uid;
+
+      allow create: if isVerified() &&
+        isValidId(voteKey) &&
+        isValidPollVote(incoming()) &&
+        incoming().voterId == request.auth.uid &&
+        voteKey == (incoming().pollId + '_' + request.auth.uid) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerified() &&
+        isValidId(voteKey) &&
+        isValidPollVote(incoming()) &&
+        existing().voterId == request.auth.uid &&
+        incoming().voterId == existing().voterId &&
+        incoming().pollId == existing().pollId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['optionId', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // ---------------------------------------------------------
+    // 8. Official Campus Broadcast Bulletins
+    // ---------------------------------------------------------
+    match /broadcasts/{broadcastId} {
+      allow get: if isValidId(broadcastId) && (existing().active == true || isOfficer());
+      allow list: if existing().active == true || isOfficer();
+
+      allow create: if isOfficer() &&
+        isValidId(broadcastId) &&
+        isValidBroadcast(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isOfficer() &&
+        isValidId(broadcastId) &&
+        isValidBroadcast(incoming()) &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['message', 'category', 'active', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(broadcastId);
+    }
+
+    // ---------------------------------------------------------
+    // 9. Append-Only Audit Log
+    // ---------------------------------------------------------
+    match /auditLogs/{logId} {
+      allow get: if isAdmin() && isValidId(logId);
+      allow list: if isAdmin();
+
+      allow create: if isVerified() &&
+        isValidId(logId) &&
+        isValidAuditLog(incoming()) &&
+        incoming().actorId == request.auth.uid &&
+        incoming().createdAt == request.time;
+
+      allow update, delete: if false;
+    }
+  }
+}

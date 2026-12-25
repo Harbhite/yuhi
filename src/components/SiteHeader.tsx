@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Menu, X } from 'lucide-react';
+import { ArrowRight, Menu, Shield, X } from 'lucide-react';
 import { PageId } from '../types/uisu';
 import { EDITORIAL_EASE } from './MotionPrimitives';
 
@@ -28,6 +28,7 @@ const ALL_PAGES: { id: PageId; label: string; subtitle: string }[] = [
   { id: 'journal', label: 'Journal & Press', subtitle: 'UCJ-UI broadsheet dispatches & essays' },
   { id: 'events', label: 'Events & Traditions', subtitle: 'Jaw War, Union Week & semester almanac' },
   { id: 'welfare', label: 'Welfare Desk', subtitle: 'Report tickets, shuttles, faculties & emergency lines' },
+  { id: 'admin', label: 'Command Deck', subtitle: 'Officer workspace: memos, treasury, SRC clerk & triage' },
   { id: 'about', label: 'About & Heritage', subtitle: '1948–2026 timeline, botanicals & union seal' },
 ];
 
@@ -108,8 +109,23 @@ export function SiteHeader({ activePage, onNavigate }: SiteHeaderProps) {
             })}
           </nav>
 
-          {/* Zone 3: Tactile Union Navy/Gold Action + Mobile Trigger */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          {/* Zone 3: Command Deck Shortcut + Tactile Action + Mobile Trigger */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              onClick={() => handleLinkClick('admin')}
+              aria-label="Open Union Command Deck"
+              title="Union Command Deck"
+              className={`hidden sm:inline-flex h-9 w-9 rounded-[8px] border items-center justify-center cursor-pointer transition-colors ${
+                overHero
+                  ? 'border-white/30 bg-[#003366]/35 text-[#F9F8F4] hover:bg-white/15'
+                  : activePage === 'admin'
+                  ? 'border-[#C5A059] bg-[#003366] text-[#C5A059]'
+                  : 'border-[#e6e2d8] bg-white text-[#003366] hover:border-[#C5A059]'
+              }`}
+            >
+              <Shield className="w-4 h-4" strokeWidth={1.7} />
+            </button>
+
             <button
               onClick={() => handleLinkClick('welfare')}
               className="btn-heat cursor-pointer hidden sm:inline-flex"

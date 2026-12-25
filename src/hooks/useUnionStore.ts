@@ -20,6 +20,7 @@ const VALID_PAGES: PageId[] = [
   'journal',
   'events',
   'welfare',
+  'admin',
   'about',
 ];
 

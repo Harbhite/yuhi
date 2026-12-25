@@ -40,9 +40,9 @@ export function SiteFooter({ onNavigate }: SiteFooterProps) {
       heading: 'Services',
       links: [
         { label: 'Welfare Report Desk', page: 'welfare' },
+        { label: 'Command Deck', page: 'admin' },
         { label: 'Shuttle Corridors', page: 'welfare' },
         { label: 'Emergency Lines', page: 'welfare' },
-        { label: '20 Faculties Index', page: 'welfare' },
       ],
     },
   ];
