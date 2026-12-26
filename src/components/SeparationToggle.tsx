@@ -108,7 +108,7 @@ export function SeparationToggle({ value, onChange }: SeparationToggleProps) {
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
         style={{ x: smoothX, y: smoothY }}
-        className="relative grid grid-cols-2 p-1 rounded-[12px] bg-[#FFFFFF] border border-[#d5cfc0] shadow-[inset_0_1px_2px_rgba(0,51,102,0.06),0_6px_18px_rgba(0,51,102,0.06)] w-full sm:w-[320px] select-none"
+        className="relative grid grid-cols-2 p-0.5 sm:p-1 rounded-[10px] sm:rounded-[12px] bg-[#FFFFFF] border border-[#d5cfc0] shadow-[inset_0_1px_2px_rgba(0,51,102,0.06),0_4px_12px_rgba(0,51,102,0.05)] w-[148px] sm:w-[300px] shrink-0 select-none"
       >
         {/* Sliding Oxford Navy Shuttle with Elastic Stretch */}
         <motion.div
@@ -149,7 +149,7 @@ export function SeparationToggle({ value, onChange }: SeparationToggleProps) {
           onPointerDown={() => setIsPressed(true)}
           onPointerUp={() => setIsPressed(false)}
           onClick={() => selectMode('cec')}
-          className={`relative z-10 h-10 px-3 flex items-center justify-center gap-2 rounded-[9px] text-[13px] font-medium cursor-pointer transition-colors whitespace-nowrap ${
+          className={`relative z-10 h-8 sm:h-10 px-2 sm:px-3 flex items-center justify-center gap-1.5 sm:gap-2 rounded-[8px] sm:rounded-[9px] text-[12px] sm:text-[13px] font-medium cursor-pointer transition-colors whitespace-nowrap ${
             isCec ? 'text-[#F9F8F4]' : 'text-[#334e68] hover:text-[#003366]'
           }`}
         >
@@ -177,7 +177,7 @@ export function SeparationToggle({ value, onChange }: SeparationToggleProps) {
           onPointerDown={() => setIsPressed(true)}
           onPointerUp={() => setIsPressed(false)}
           onClick={() => selectMode('src')}
-          className={`relative z-10 h-10 px-3 flex items-center justify-center gap-2 rounded-[9px] text-[13px] font-medium cursor-pointer transition-colors whitespace-nowrap ${
+          className={`relative z-10 h-8 sm:h-10 px-2 sm:px-3 flex items-center justify-center gap-1.5 sm:gap-2 rounded-[8px] sm:rounded-[9px] text-[12px] sm:text-[13px] font-medium cursor-pointer transition-colors whitespace-nowrap ${
             !isCec ? 'text-[#F9F8F4]' : 'text-[#334e68] hover:text-[#003366]'
           }`}
         >

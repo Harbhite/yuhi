@@ -199,10 +199,10 @@ export function PageTransitionWrapper({
   return (
     <motion.div
       key={pageKey}
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.42, ease: EDITORIAL_EASE }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
       className="min-h-[80vh]"
     >
       {children}

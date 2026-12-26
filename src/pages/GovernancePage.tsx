@@ -19,18 +19,23 @@ export function GovernancePage() {
   return (
     <div className="bg-[#F9F8F4] text-[#003366] min-h-screen">
       {/* Crisp Off-White Sticky Chamber Bar with Conceptual Physics Fulcrum Toggle */}
-      <div className="sticky top-[72px] z-30 bg-[#F9F8F4]/95 backdrop-blur-md border-b border-[#e6e2d8]">
-        <div className="max-w-[1280px] mx-auto px-4 md:px-10 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+      <div className="sticky top-[72px] z-30 bg-[#F9F8F4] md:bg-[#F9F8F4]/95 md:backdrop-blur-md border-b border-[#e6e2d8]">
+        <div className="max-w-[1280px] mx-auto px-4 md:px-10 py-2 sm:py-3 flex flex-row items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
             <span className="w-[2px] h-5 bg-[#C5A059] shrink-0" aria-hidden="true" />
-            <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#967330] leading-none">
+            <div className="min-w-0">
+              <p className="hidden sm:block font-mono text-[10px] uppercase tracking-[0.12em] text-[#967330] leading-none">
                 Separation of Powers · 2026/27
               </p>
-              <p className="text-[14.5px] font-medium text-[#003366] leading-tight mt-0.5">
-                {chamber === 'cec'
-                  ? 'Central Executive Council'
-                  : 'Students’ Representative Council'}
+              <p className="text-[13px] sm:text-[14.5px] font-medium text-[#003366] leading-tight sm:mt-0.5 truncate">
+                <span className="sm:hidden">
+                  {chamber === 'cec' ? 'EXCO · 2026/27' : 'SRC · 12th Assembly'}
+                </span>
+                <span className="hidden sm:inline">
+                  {chamber === 'cec'
+                    ? 'Central Executive Council'
+                    : 'Students’ Representative Council'}
+                </span>
               </p>
             </div>
           </div>
@@ -44,20 +49,20 @@ export function GovernancePage() {
         {chamber === 'cec' ? (
           <motion.div
             key="cec"
-            initial={{ opacity: 0, x: -16 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 16 }}
-            transition={{ duration: 0.34, ease: EDITORIAL_EASE }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
           >
             <OfficersShowcase onSelectOfficer={setSelectedOfficer} />
           </motion.div>
         ) : (
           <motion.div
             key="src"
-            initial={{ opacity: 0, x: 16 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -16 }}
-            transition={{ duration: 0.34, ease: EDITORIAL_EASE }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
           >
             <SrcAssemblyView />
           </motion.div>

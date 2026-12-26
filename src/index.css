@@ -38,15 +38,16 @@
     background-color: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
     overflow-x: clip;
     background-color: var(--color-canvas);
     color: var(--color-ink);
+    text-rendering: optimizeLegibility;
   }
 
   h1, h2, h3, h4 {

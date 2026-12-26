@@ -60,10 +60,10 @@ export function SiteHeader({ activePage, onNavigate }: SiteHeaderProps) {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${
           overHero
-            ? 'bg-gradient-to-b from-[#003366]/55 via-[#003366]/20 to-transparent border-b border-transparent text-[#F9F8F4]'
-            : 'bg-[#F9F8F4]/95 backdrop-blur-md border-b border-[#e6e2d8] text-[#003366]'
+            ? 'bg-gradient-to-b from-[#003366]/65 via-[#003366]/24 to-transparent border-b border-transparent text-[#F9F8F4]'
+            : 'bg-[#F9F8F4] md:bg-[#F9F8F4]/95 md:backdrop-blur-md border-b border-[#e6e2d8] text-[#003366]'
         }`}
       >
         <div className="rail-frame px-4 md:px-6 h-[72px] flex items-center justify-between gap-6">

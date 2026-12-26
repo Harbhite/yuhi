@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUpRight, Sparkles } from 'lucide-react';
 import { EXECUTIVE_COUNCIL } from '../data/uisuData';
 import { ExecutiveOfficer } from '../types/uisu';
 import { ShaderPhoto } from './ShaderPhoto';
+import { CinematicOfficersStage } from './CinematicOfficersStage';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -26,46 +27,6 @@ const OFFICER_HALL_BACKDROPS: Record<string, { photo: string; caption: string }>
 function getInitials(name: string) {
   const parts = name.split(' ').filter(Boolean);
   return `${parts[0]?.[0] ?? ''}${parts[parts.length - 1]?.[0] ?? ''}`.toUpperCase();
-}
-
-function splitNameLines(name: string): [string, string] {
-  const parts = name.split(' ').filter(Boolean);
-  if (parts.length <= 2) return [parts[0] ?? '', parts[1] ?? ''];
-  return [parts[0], parts.slice(1).join(' ')];
-}
-
-/**
- * Multi-line angular topographic wave SVG reminiscent of editorial kinetic posters
- */
-function KineticWaveLines({ variant = 0 }: { variant?: number }) {
-  const lines = Array.from({ length: 14 }, (_, i) => i);
-  const flip = variant % 2 === 1;
-  return (
-    <svg
-      viewBox="0 0 760 156"
-      fill="none"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-      className={`kinetic-wave w-full h-[110px] md:h-[140px] opacity-85 ${
-        flip ? '-scale-x-100' : ''
-      }`}
-    >
-      {lines.map((i) => {
-        const offset = i * 38;
-        const peakX = 430 + i * 16;
-        const highlight = i === 9 || i === 10;
-        return (
-          <path
-            key={i}
-            d={`M ${offset - 180} 0 L ${peakX - 95} 156 L ${peakX + 20} 0 L ${peakX + 185} 156`}
-            stroke={highlight ? '#C5A059' : '#c8c0ad'}
-            strokeWidth={highlight ? 2.2 : 1}
-            strokeOpacity={highlight ? 0.95 : 0.7}
-          />
-        );
-      })}
-    </svg>
-  );
 }
 
 /**
@@ -156,58 +117,37 @@ const COUNCIL_METRICS = [
 
 export function OfficersShowcase({ onSelectOfficer }: OfficersShowcaseProps) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const progressBarRef = useRef<HTMLDivElement>(null);
-  const rosterRef = useRef<HTMLDivElement>(null);
+  const stageAnchorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const ctx = gsap.context(() => {
-      // Pinned left vertical progress bar scrubbed across the off-white roster
-      if (progressBarRef.current && rosterRef.current) {
-        gsap.fromTo(
-          progressBarRef.current,
-          { scaleY: 0 },
-          {
-            scaleY: 1,
-            ease: 'none',
-            transformOrigin: 'top center',
-            scrollTrigger: {
-              trigger: rosterRef.current,
-              start: 'top 65%',
-              end: 'bottom 80%',
-              scrub: true,
-            },
-          },
-        );
-      }
+    const mm = gsap.matchMedia(rootRef);
 
-      // Monument kinetic wave drift on scroll
-      gsap.utils.toArray<HTMLElement>('.kinetic-wave').forEach((wave, i) => {
-        gsap.fromTo(
-          wave,
-          { xPercent: i % 2 === 0 ? -4 : 4, opacity: 0.55 },
-          {
-            xPercent: i % 2 === 0 ? 4 : -4,
-            opacity: 1,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: wave,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: true,
-            },
+    // Desktop: full editorial choreography including blur-to-sharp & parallax
+    mm.add('(min-width: 768px)', () => {
+      gsap.fromTo(
+        '.masthead-plate',
+        { y: 0, scale: 1 },
+        {
+          y: 36,
+          scale: 1.04,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.masthead-section',
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
           },
-        );
-      });
+        },
+      );
 
-      // Hidokmeh-style blur-to-sharp & scale settle on alternating split portraits
       gsap.utils.toArray<HTMLElement>('.hidokmeh-blur-plate').forEach((plate) => {
         gsap.fromTo(
           plate,
-          { filter: 'blur(14px)', scale: 1.07, opacity: 0.45 },
+          { filter: 'blur(12px)', scale: 1.06, opacity: 0.5 },
           {
             filter: 'blur(0px)',
             scale: 1,
@@ -217,13 +157,12 @@ export function OfficersShowcase({ onSelectOfficer }: OfficersShowcaseProps) {
               trigger: plate,
               start: 'top 88%',
               end: 'center 55%',
-              scrub: 0.6,
+              scrub: 0.5,
             },
           },
         );
       });
 
-      // Rotating metallic emblem crossing the centerline
       gsap.utils.toArray<HTMLElement>('.hidokmeh-emblem').forEach((emblem, idx) => {
         gsap.fromTo(
           emblem,
@@ -236,87 +175,83 @@ export function OfficersShowcase({ onSelectOfficer }: OfficersShowcaseProps) {
               trigger: emblem.parentElement || emblem,
               start: 'top bottom',
               end: 'bottom top',
-              scrub: 0.8,
+              scrub: 0.6,
             },
           },
         );
       });
-    }, rootRef);
+    });
 
-    return () => ctx.revert();
+    // Mobile / Android: pure GPU opacity + transform reveals (zero filter blur stalls)
+    mm.add('(max-width: 767px)', () => {
+      gsap.utils.toArray<HTMLElement>('.hidokmeh-blur-plate').forEach((plate) => {
+        gsap.fromTo(
+          plate,
+          { scale: 1.04, opacity: 0.65 },
+          {
+            scale: 1,
+            opacity: 1,
+            duration: 0.6,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: plate,
+              start: 'top 90%',
+              once: true,
+            },
+          },
+        );
+      });
+    });
+
+    return () => mm.revert();
   }, []);
 
-  const scrollToRoster = () => {
-    rosterRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const scrollToStage = () => {
+    stageAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
     <div ref={rootRef}>
       {/* ============================================================
-          PART 1 — MONUMENT-STYLE OFF-WHITE VERTICAL OFFICER ROSTER
+          PART 1A — EDITORIAL OFF-WHITE MASTHEAD
          ============================================================ */}
-      <section className="relative bg-[#F9F8F4] text-[#003366] overflow-hidden border-b border-[#e6e2d8]">
-        {/* Slim left vertical progress spine rail (desktop) */}
-        <div className="hidden md:flex absolute left-0 top-0 bottom-0 w-12 border-r border-[#e6e2d8] bg-[#FFFFFF]/95 z-20 flex-col items-center justify-between py-6 pointer-events-none">
-          <img
-            src="/assets/uisu-logo.png"
-            alt="UI'SU emblem"
-            className="w-6 h-auto object-contain opacity-95"
-            style={{
-              filter:
-                'brightness(0) saturate(100%) invert(14%) sepia(63%) saturate(2100%) hue-rotate(192deg) brightness(93%) contrast(103%)',
-            }}
-          />
-          <div className="relative w-[3px] flex-1 my-8 bg-[#e6e2d8] rounded-full overflow-hidden">
-            <div
-              ref={progressBarRef}
-              className="absolute inset-x-0 top-0 h-full bg-[#C5A059] origin-top"
-            />
+      <section className="masthead-section relative bg-[#F9F8F4] text-[#003366] overflow-x-clip border-b border-[#e6e2d8]">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-8 md:px-12 pt-10 pb-10 md:pt-20 md:pb-20 grid grid-cols-1 lg:grid-cols-12 gap-7 md:gap-10 items-end">
+          <div className="lg:col-span-7">
+            <p className="font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.14em] text-[#967330] mb-3 md:mb-4">
+              [ Central Executive Council · Elected Oct 2026 ]
+            </p>
+            <h2
+              className="font-display font-extrabold uppercase text-[#003366] tracking-[-0.02em]"
+              style={{ fontSize: 'clamp(3.3rem, 10vw, 8rem)', lineHeight: 0.86 }}
+            >
+              THE UNION
+              <br />
+              <span className="text-[#C5A059]">COUNCIL</span>
+            </h2>
+            <p className="text-[15px] md:text-[18px] text-[#334e68] leading-relaxed mt-4 md:mt-6 max-w-lg">
+              Meet the eight elected stewards holding office inside the Kunle Adepeju Building —
+              advocating welfare, transparency, and student democracy across 20 faculties.
+            </p>
+            <button
+              onClick={scrollToStage}
+              aria-label="Scroll into cinematic executive showcase"
+              className="mt-6 md:mt-8 inline-flex items-center gap-2.5 text-[#003366] active:text-[#967330] hover:text-[#967330] transition-colors cursor-pointer group"
+            >
+              <ArrowDown className="w-6 h-6 md:w-7 md:h-7 text-[#C5A059] transition-transform group-hover:translate-y-1" strokeWidth={1.8} />
+              <span className="font-mono text-[11px] uppercase tracking-[0.14em]">
+                Scroll through the council
+              </span>
+            </button>
           </div>
-          <span
-            className="font-mono text-[9px] uppercase tracking-[0.22em] text-[#967330] whitespace-nowrap"
-            style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
-          >
-            UI’SU Council · 2026/27
-          </span>
-        </div>
 
-        {/* Masthead */}
-        <div className="md:pl-12">
-          <div className="max-w-[1280px] mx-auto px-6 md:px-12 pt-14 pb-16 md:pt-20 md:pb-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-end border-b border-[#e6e2d8]">
-            <div className="lg:col-span-7">
-              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#967330] mb-4">
-                [ Central Executive Council · Elected Oct 2026 ]
-              </p>
-              <h2
-                className="font-display font-extrabold uppercase text-[#003366] tracking-[-0.02em]"
-                style={{ fontSize: 'clamp(4rem, 10vw, 8.2rem)', lineHeight: 0.86 }}
-              >
-                THE UNION
-                <br />
-                <span className="text-[#C5A059]">COUNCIL</span>
-              </h2>
-              <p className="text-[16px] md:text-[18px] text-[#334e68] leading-relaxed mt-6 max-w-lg">
-                Meet the eight elected stewards holding office inside the Kunle Adepeju Building —
-                advocating welfare, transparency, and student democracy across 20 faculties.
-              </p>
-              <button
-                onClick={scrollToRoster}
-                aria-label="Scroll to executive roster"
-                className="mt-8 inline-flex items-center gap-2.5 text-[#003366] hover:text-[#967330] transition-colors cursor-pointer group"
-              >
-                <ArrowDown className="w-8 h-8 text-[#C5A059] transition-transform group-hover:translate-y-1" strokeWidth={1.8} />
-                <span className="font-mono text-[11px] uppercase tracking-[0.12em]">
-                  Browse roster
-                </span>
-              </button>
-            </div>
-
-            <div className="lg:col-span-5">
+          <div className="lg:col-span-5">
+            <div className="masthead-plate will-change-transform">
               <ShaderPhoto
                 src="/assets/places/trenchard-hall.jpg"
                 alt="Trenchard Hall at the University of Ibadan"
                 variant="duotone-oxblood"
+                eager
                 className="aspect-[16/10] w-full border border-[#C5A059]/45 shadow-[0_18px_40px_rgba(0,51,102,0.10)]"
                 fallbackTitle="Trenchard Hall"
               >
@@ -338,109 +273,25 @@ export function OfficersShowcase({ onSelectOfficer }: OfficersShowcaseProps) {
               </ShaderPhoto>
             </div>
           </div>
-
-          {/* Monument Vertical Officer Roster */}
-          <div ref={rosterRef} className="divide-y divide-[#e6e2d8]">
-            {EXECUTIVE_COUNCIL.map((officer, idx) => {
-              const [firstLine, restLine] = splitNameLines(officer.name);
-              const backdrop =
-                OFFICER_HALL_BACKDROPS[officer.id] ?? OFFICER_HALL_BACKDROPS.president;
-              const waveAbove = idx % 2 === 1;
-
-              return (
-                <article
-                  key={officer.id}
-                  onClick={() => onSelectOfficer(officer)}
-                  className="group cursor-pointer hover:bg-[#FFFFFF] transition-colors duration-300"
-                >
-                  <div className="max-w-[1280px] mx-auto px-6 md:px-12 py-12 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-                    {/* Left Column: Giant Stacked Name + Kinetic Line Wave */}
-                    <div className="lg:col-span-7 flex flex-col justify-between gap-4 overflow-hidden">
-                      {waveAbove && <KineticWaveLines variant={idx} />}
-
-                      <div>
-                        <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#967330] tabular-nums block mb-2">
-                          0{idx + 1} — {officer.hall}
-                        </span>
-                        <h3
-                          className="font-display font-extrabold uppercase text-[#003366] group-hover:text-[#967330] transition-colors tracking-[-0.02em]"
-                          style={{
-                            fontSize: 'clamp(3.3rem, 7.6vw, 6.4rem)',
-                            lineHeight: 0.85,
-                          }}
-                        >
-                          <span className="block">{firstLine}</span>
-                          <span className="block">{restLine}</span>
-                        </h3>
-                      </div>
-
-                      {!waveAbove && <KineticWaveLines variant={idx} />}
-                    </div>
-
-                    {/* Right Column: Italic Serif Office Title + Shader-Blended Hall Plate */}
-                    <div className="lg:col-span-5 lg:border-l lg:border-[#e6e2d8] lg:pl-10 flex flex-col gap-4">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <p className="font-serif italic text-[28px] md:text-[32px] text-[#003366] leading-tight">
-                          {officer.office}
-                        </p>
-                        <ArrowUpRight className="w-5 h-5 text-[#C5A059] shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      </div>
-
-                      <ShaderPhoto
-                        src={backdrop.photo}
-                        alt={backdrop.caption}
-                        variant="duotone-oxblood"
-                        className="aspect-[4/3] w-full border border-[#C5A059]/45 rounded-[2px] shadow-[0_14px_30px_rgba(0,51,102,0.10)]"
-                        fallbackTitle={officer.name}
-                      >
-                        <div className="absolute inset-0 p-5 flex flex-col justify-between pointer-events-none">
-                          <div className="flex items-center justify-between">
-                            <img
-                              src="/assets/uisu-logo.png"
-                              alt=""
-                              className="h-6 w-auto opacity-90"
-                            />
-                            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#C5A059]">
-                              {officer.level}
-                            </span>
-                          </div>
-
-                          <div className="flex items-end justify-between gap-4">
-                            <div>
-                              <span
-                                className="font-display font-bold text-[#ffffff] block leading-none tracking-tight"
-                                style={{ fontSize: 'clamp(2.5rem, 4vw, 3.6rem)' }}
-                              >
-                                {getInitials(officer.name)}
-                              </span>
-                              <span className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#F9F8F4]/85 block mt-1.5">
-                                {officer.department}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      </ShaderPhoto>
-
-                      <div className="flex items-center justify-between font-mono text-[11px] text-[#5f7285]">
-                        <span>{officer.voteShare}</span>
-                        <span className="text-[#967330] group-hover:underline">
-                          Inspect mandate →
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
         </div>
       </section>
+
+      {/* ============================================================
+          PART 1B — PINNED CINEMATIC SCROLL STAGE (Eased Dwell Engine)
+          Kept outside overflow-hidden parents so position: sticky pins cleanly
+         ============================================================ */}
+      <div ref={stageAnchorRef}>
+        <CinematicOfficersStage
+          backdrops={OFFICER_HALL_BACKDROPS}
+          onSelectOfficer={onSelectOfficer}
+        />
+      </div>
 
       {/* ============================================================
           PART 2 — HIDOKMEH-STYLE ALTERNATING BLUR-TO-SHARP SPOTLIGHT
                    & ROTATING METALLIC CREST EMBLEM
          ============================================================ */}
-      <section className="bg-[#ffffff] text-[#003366] overflow-hidden border-b border-[#e6e2d8]">
+      <section className="bg-[#ffffff] text-[#003366] overflow-x-clip border-b border-[#e6e2d8]">
         {/* Section Intro */}
         <div className="max-w-[1280px] mx-auto px-6 md:px-12 py-16 md:py-24 border-b border-[#e6e2d8] grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
           <div className="lg:col-span-7">
